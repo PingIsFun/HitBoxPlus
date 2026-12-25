@@ -16,3 +16,28 @@ Install the JAR matching your Minecraft version with Fabric API and YetAnotherCo
 Install JDK 25 for Gradle and Fabric Loom. Run `./gradlew buildAndCollect` to test and package every target, or `./gradlew :26.4.1:buildAndCollect` for one version. Installable JARs are in `build/libs/1.0.1/`. The `-sources.jar` files are for development.
 
 Stonecutter uses 26.4.1 as the active development version. The 26.x targets share the sources under `src/main/26.1` and tests under `src/test/26.1`.
+
+## Local client tests
+
+Run all Stonecutter targets sequentially or select one Minecraft release.
+
+```sh
+python3 scripts/test-clients.py
+python3 scripts/test-clients.py --version 1.21.5
+```
+
+The runner uses the Gradle wrapper, JDK 25, Linux, Python 3.9+ with Pillow and NumPy, `xvfb-run`, Xvfb, and xauth. Install the graphics drivers needed to run Minecraft on the virtual display. On Ubuntu, `sudo apt install python3-pil python3-numpy xvfb xauth libgl1-mesa-dri mesa-vulkan-drivers` provides the test dependencies. The runner also searches `.gradle/client-tests/usr/bin` for a locally unpacked Xvfb package.
+
+Each client starts on a virtual display with DevAuth disabled, a temporary game directory, and a test-only Fabric mod from `src/clientTest`. It reaches the title screen, creates a singleplayer world, and looks at a stationary armor stand from four blocks away. The test changes HitBox+ settings in memory and captures five 1280×720 screenshots.
+
+| Frame | Expected result |
+| --- | --- |
+| `off` | Debug hitboxes off, armor stand visible |
+| `solid` | Continuous magenta edges on both sides |
+| `dotted` | Repeated gaps in both magenta edges |
+| `hidden` | Debug hitboxes on, outline hidden, edges match the off frame |
+| `vanilla` | HitBox+ disabled, white vanilla outline restored |
+
+After Gradle prepares the clients, each launch has a three-minute timeout. The runner continues to the next version after a failure. The command exits nonzero for failures, infrastructure errors, or inconclusive screenshots. Ordinary builds and `runClient` do not load the test mod.
+
+Open `build/reports/client-tests/<timestamp>/report.md` for results and links to the screenshots, console output, game logs, and any crash reports. `summary.json` includes the checks and pixel measurements. Each edge measurement records the number of occupied rows and internal gaps on the left and right sides. Temporary worlds and configuration files are discarded.

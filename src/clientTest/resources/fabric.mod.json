@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "hitboxplus_client_test",
+  "version": "1.0.0",
+  "name": "HitBox+ Client Test",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.pingisfun.hitboxplus.clienttest.HitboxClientTest"]
+  },
+  "depends": {
+    "hitboxplus": "*",
+    "fabric-lifecycle-events-v1": "*"
+  }
+}

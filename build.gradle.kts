@@ -56,6 +56,15 @@ sourceSets {
     test {
         java.srcDir(file("src/test/$family/java"))
     }
+    val clientTest by creating {
+        java.srcDir(file("src/clientTest/$family/java"))
+        compileClasspath += main.get().output + main.get().compileClasspath
+    }
+    tasks.register<Jar>("clientTestJar") {
+        from(clientTest.output)
+        archiveFileName.set("hitboxplus-client-test.jar")
+        destinationDirectory.set(layout.buildDirectory.dir("clientTest"))
+    }
 }
 
 extensions.configure<net.fabricmc.loom.api.LoomGradleExtensionAPI>("loom") {
@@ -65,7 +74,13 @@ extensions.configure<net.fabricmc.loom.api.LoomGradleExtensionAPI>("loom") {
 
     runConfigs.named("client") {
         generateRunConfig.set(true)
-        runDirectory.set(rootProject.layout.projectDirectory.dir("run"))
+        val testDir = providers.gradleProperty("hitboxplus.clientTestDir").orNull
+        if (testDir != null) {
+            runDirectory.set(file(testDir))
+            systemProperties.put("hitboxplus.clientTestDir", testDir)
+        } else {
+            runDirectory.set(rootProject.layout.projectDirectory.dir("run"))
+        }
         programArguments.addAll("--width", "1280", "--height", "720")
         systemProperties.put("devauth.enabled", providers.gradleProperty("devauth.enabled"))
 
