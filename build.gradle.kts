@@ -66,7 +66,16 @@ extensions.configure<net.fabricmc.loom.api.LoomGradleExtensionAPI>("loom") {
     runConfigs.named("client") {
         generateRunConfig.set(true)
         runDirectory.set(rootProject.layout.projectDirectory.dir("run"))
+        programArguments.addAll("--width", "1280", "--height", "720")
         systemProperties.put("devauth.enabled", providers.gradleProperty("devauth.enabled"))
+
+        // Use XWayland for window decorations when SDL can't initialize libdecor on GNOME.
+        if (!System.getenv("WAYLAND_DISPLAY").isNullOrBlank() &&
+            !System.getenv("DISPLAY").isNullOrBlank() &&
+            System.getenv("SDL_VIDEO_DRIVER").isNullOrBlank()
+        ) {
+            environmentVars.put("SDL_VIDEO_DRIVER", "x11")
+        }
     }
 }
 
