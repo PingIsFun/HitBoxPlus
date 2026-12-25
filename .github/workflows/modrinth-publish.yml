@@ -20,6 +20,15 @@ jobs:
       matrix: ${{ steps.matrix.outputs.matrix }}
 
     steps:
+      - name: Check Modrinth token is configured
+        env:
+          HAS_TOKEN: ${{ secrets.MODRINTH_TOKEN != '' }}
+        run: |
+          if [ "$HAS_TOKEN" != "true" ]; then
+            echo "::error::Set MODRINTH_TOKEN with Create versions scope for an account that can upload to HitBox+."
+            exit 1
+          fi
+
       - name: Download jar artifacts
         uses: actions/download-artifact@v4
         with:
@@ -98,7 +107,7 @@ jobs:
         uses: cloudnode-pro/modrinth-publish@v2
         with:
           token: ${{ secrets.MODRINTH_TOKEN }}
-          project: 'hitboxplus'
+          project: 'nbkDyHgy' # HitBox+
           name: ${{ matrix.name }}
           version: ${{ matrix.version }}
           loaders: fabric
