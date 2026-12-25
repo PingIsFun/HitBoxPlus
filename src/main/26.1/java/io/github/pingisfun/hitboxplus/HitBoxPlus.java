@@ -10,8 +10,8 @@ import org.slf4j.LoggerFactory;
 
 public class HitBoxPlus implements ClientModInitializer {
     public static final String MOD_ID = "hitboxplus";
-    public static final String VERSION = /*$ mod_version*/ "0.1.0";
-    public static final String MINECRAFT = /*$ minecraft*/ "26.1";
+    public static final String VERSION = /*$ mod_version*/ "1.0.1";
+    public static final String MINECRAFT = /*$ minecraft*/ "26.4.1";
     public static final Logger LOGGER = LoggerFactory.getLogger("HitBoxPlus");
 
     @Override

@@ -7,7 +7,7 @@
   "authors": [
     {
       "name": "PingIsFun",
-      "email": "pingisfun@gmail.com"
+      "contact": { "email": "pingisfun@gmail.com" }
     }
   ],
   "contact": {
@@ -29,7 +29,8 @@
     "hitboxplus.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.18.5",
+    "fabricloader": ">=${fabric_loader}",
+    "java": ">=25",
     "minecraft": "${minecraft}",
     "fabric-api": "*",
     "yet_another_config_lib_v3": "${yacl}"

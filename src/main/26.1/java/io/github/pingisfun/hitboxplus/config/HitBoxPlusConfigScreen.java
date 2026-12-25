@@ -25,6 +25,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.ChatFormatting;
 
@@ -134,7 +135,7 @@ public final class HitBoxPlusConfigScreen {
             builder.option(twoActionRow(
                     group.displayName(),
                     "Edit",
-                    () -> Minecraft.getInstance().setScreen(styleScreen(
+                    () -> setScreen(styleScreen(
                             create(parent, HitBoxPlusConfigManager.config(), InitialCategory.GROUPS),
                             group.displayName(),
                             defaultConfig.color,
@@ -240,9 +241,10 @@ public final class HitBoxPlusConfigScreen {
     }
 
     private static List<String> availableEntityIds(List<String> activeIds) {
-        return BuiltInRegistries.ENTITY_TYPE.stream()
-                .filter(entityType -> entityType != EntityType.PLAYER)
-                .map(entityType -> BuiltInRegistries.ENTITY_TYPE.getKey(entityType).toString())
+        Identifier player = Identifier.withDefaultNamespace("player");
+        return BuiltInRegistries.ENTITY_TYPE.keySet().stream()
+                .filter(id -> !id.equals(player))
+                .map(Identifier::toString)
                 .filter(id -> !activeIds.contains(id))
                 .sorted(Comparator.comparing(HitBoxPlusConfigScreen::entityDisplayName))
                 .toList();
@@ -269,7 +271,7 @@ public final class HitBoxPlusConfigScreen {
         return ButtonOption.createBuilder()
                 .name(Component.literal(rowName))
                 .text(Component.literal("Edit"))
-                .action((screen, option) -> Minecraft.getInstance().setScreen(
+                .action((screen, option) -> setScreen(
                         styleScreen(
                                 create(parent, HitBoxPlusConfigManager.config(), returnCategory),
                                 screenName,
@@ -306,7 +308,7 @@ public final class HitBoxPlusConfigScreen {
         return twoActionRow(
                 displayName,
                 "Edit",
-                () -> Minecraft.getInstance().setScreen(styleScreen(
+                () -> setScreen(styleScreen(
                         create(parent, HitBoxPlusConfigManager.config(), InitialCategory.ENTITIES),
                         displayName,
                         defaults,
@@ -397,9 +399,17 @@ public final class HitBoxPlusConfigScreen {
         return id != null && BuiltInRegistries.ENTITY_TYPE.containsKey(id);
     }
 
+    private static void setScreen(Screen screen) {
+        //? if >=26.2 {
+        Minecraft.getInstance().gui.setScreen(screen);
+        //?} else {
+        /*Minecraft.getInstance().setScreen(screen);*/
+        //?}
+    }
+
     private static void refresh(Screen parent) {
         HitBoxPlusConfigManager.save();
-        Minecraft.getInstance().setScreen(create(parent, HitBoxPlusConfigManager.config(), InitialCategory.ENTITIES));
+        setScreen(create(parent, HitBoxPlusConfigManager.config(), InitialCategory.ENTITIES));
     }
 
     private enum InitialCategory {
@@ -471,7 +481,13 @@ public final class HitBoxPlusConfigScreen {
         }
 
         @Override
-        protected void extractValueText(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+        //? if >=26.4 {
+        protected void extractValueText(GuiGraphicsExtractor context) {
+            int mouseX = context.mouseX();
+            int mouseY = context.mouseY();
+        //?} else {
+        /*protected void extractValueText(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {*/
+        //?}
             TwoActionRow actions = control.option().pendingValue();
             drawActionButton(context, primaryX(), Component.literal(actions.primaryText()), 0xFFFFFFFF, isPrimaryHovered(mouseX, mouseY));
             drawActionButton(context, secondaryX(), Component.literal(actions.secondaryText().get()), textColor(actions.secondaryColor().get()), isSecondaryHovered(mouseX, mouseY));
@@ -488,8 +504,8 @@ public final class HitBoxPlusConfigScreen {
         }
 
         private int textColor(ChatFormatting formatting) {
-            Integer color = formatting.getColor();
-            return color == null ? 0xFFFFFFFF : 0xFF000000 | color;
+            TextColor color = TextColor.fromLegacyFormat(formatting);
+            return color == null ? 0xFFFFFFFF : 0xFF000000 | color.getValue();
         }
 
         @Override

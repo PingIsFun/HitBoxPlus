@@ -5,7 +5,7 @@ plugins {
 
 version = "${property("mod.version")}+${stonecutter.current.version}"
 base.archivesName = property("mod.id") as String
-val isMinecraft26 = stonecutter.current.version == "26.1"
+val isMinecraft26 = stonecutter.current.version.startsWith("26.")
 
 apply(plugin = if (isMinecraft26) "net.fabricmc.fabric-loom" else "fabric-loom")
 
@@ -64,9 +64,9 @@ extensions.configure<net.fabricmc.loom.api.LoomGradleExtensionAPI>("loom") {
     }
 
     runConfigs.named("client") {
-        ideConfigGenerated(true)
-        runDir = "../../run"
-        vmArg("-Ddevauth.enabled=${providers.gradleProperty("devauth.enabled").get()}")
+        generateRunConfig.set(true)
+        runDirectory.set(rootProject.layout.projectDirectory.dir("run"))
+        systemProperties.put("devauth.enabled", providers.gradleProperty("devauth.enabled"))
     }
 }
 
@@ -84,6 +84,7 @@ tasks {
             "version" to project.property("mod.version"),
             "description" to project.property("mod.description"),
             "minecraft" to project.property("mod.mc_dep"),
+            "fabric_loader" to project.property("deps.fabric_loader"),
             "yacl" to project.property("deps.yacl")
         )
 

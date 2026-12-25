@@ -8,11 +8,16 @@ import io.github.pingisfun.hitboxplus.runtime.PlayerRelationController;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.minecraft.commands.SharedSuggestionProvider;
 
 import com.mojang.authlib.GameProfile;
 import java.util.List;
 import java.util.stream.Stream;
+
+//? if >=26.4 {
+import static net.minecraft.commands.suggestions.SuggestionContext.suggest;
+//?} else {
+/*import static net.minecraft.commands.SharedSuggestionProvider.suggest;*/
+//?}
 
 public final class HitBoxPlusClientCommands {
     private HitBoxPlusClientCommands() {
@@ -33,11 +38,11 @@ public final class HitBoxPlusClientCommands {
         return ClientCommands.literal(name)
                 .then(ClientCommands.literal("add")
                         .then(ClientCommands.argument("player", StringArgumentType.word())
-                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(onlinePlayerNames(context), builder))
+                                .suggests((context, builder) -> suggest(onlinePlayerNames(context), builder))
                                 .executes(context -> setRelation(context, relation))))
                 .then(ClientCommands.literal("remove")
                         .then(ClientCommands.argument("player", StringArgumentType.word())
-                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(configuredPlayerNames(relation), builder))
+                                .suggests((context, builder) -> suggest(configuredPlayerNames(relation), builder))
                                 .executes(context -> removeRelation(context, relation))))
                 .then(ClientCommands.literal("list")
                         .executes(context -> listRelation(context, relation)));

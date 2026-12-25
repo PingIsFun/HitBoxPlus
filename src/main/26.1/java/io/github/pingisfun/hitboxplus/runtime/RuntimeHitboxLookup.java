@@ -149,6 +149,10 @@ public final class RuntimeHitboxLookup {
         if (team == null) {
             return null;
         }
-        return team.getColor().getColor();
+        //? if >=26.2 {
+        return team.getColor().map(color -> color.rgb()).orElse(null);
+        //?} else {
+        /*return team.getColor().getColor();*/
+        //?}
     }
 }
