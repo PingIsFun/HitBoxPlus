@@ -153,6 +153,7 @@ def assess(version, directory, code):
     result = {"version": version, "checks": checks, "metrics": {}, "errors": [], "exit_code": code}
     stages = re.findall(r"HBP_TEST (\w+)", console)
     launch_info = re.search(r"Loading Minecraft (\S+) with Fabric Loader (\S+)", console)
+    loaded_mod = re.search(r"^\s*- hitboxplus (\S+)", console, re.MULTILINE)
     mod_info = re.search(r"Initializing HitBoxPlus (\S+) for Minecraft (\S+)", console)
     if launch_info:
         result["loader"] = launch_info[2]
@@ -170,9 +171,12 @@ def assess(version, directory, code):
         result["status"] = "infrastructure" if display_error or not launch_info else "fail"
     else:
         checks["shutdown"] = "pass"
-        if not launch_info or not mod_info or launch_info[1] != version or mod_info[2] != version:
+        if not launch_info or not mod_info or not loaded_mod or launch_info[1] != version or mod_info[2] != version:
             checks["launch"] = "fail"
             result["errors"].append("Could not verify the expected Minecraft and HitBox+ versions")
+        elif mod_info[1] != loaded_mod[1]:
+            checks["launch"] = "fail"
+            result["errors"].append(f"HitBox+ reported {mod_info[1]} but Fabric loaded {loaded_mod[1]}")
 
     if "off" in stages:
         check_frames(directory, result)
