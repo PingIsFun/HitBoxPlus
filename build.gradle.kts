@@ -48,16 +48,13 @@ dependencies {
 }
 
 sourceSets {
+    val family = if (isMinecraft26) "26.1" else "1.21.x"
     main {
-        if (isMinecraft26) {
-            java.setSrcDirs(listOf(rootProject.file("src/26.1/java")))
-            resources.setSrcDirs(listOf(rootProject.file("src/26.1/resources")))
-        }
+        java.srcDir(file("src/main/$family/java"))
+        resources.srcDir(file("src/main/$family/resources"))
     }
     test {
-        if (isMinecraft26) {
-            java.setSrcDirs(listOf(rootProject.file("src/26.1/test/java")))
-        }
+        java.srcDir(file("src/test/$family/java"))
     }
 }
 

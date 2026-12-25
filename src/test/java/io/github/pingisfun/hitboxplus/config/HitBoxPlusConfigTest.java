@@ -1,11 +1,28 @@
 package io.github.pingisfun.hitboxplus.config;
 
+import dev.isxander.yacl3.config.v2.api.SerialEntry;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HitBoxPlusConfigTest {
+    @Test
+    void topLevelFieldsAreSerializableAcrossYaclVersions() throws NoSuchFieldException {
+        assertSerialEntry("configVersion");
+        assertSerialEntry("enabled");
+        assertSerialEntry("defaultHitbox");
+        assertSerialEntry("selfPlayer");
+        assertSerialEntry("neutralPlayer");
+        assertSerialEntry("friendPlayer");
+        assertSerialEntry("enemyPlayer");
+        assertSerialEntry("usePlayerTeamColors");
+        assertSerialEntry("groupHitboxes");
+        assertSerialEntry("entityOverrides");
+        assertSerialEntry("friends");
+        assertSerialEntry("enemies");
+    }
+
     @Test
     void missingStyleFieldsNormalizeToDisplayDefaults() {
         HitboxColorConfig style = new HitboxColorConfig(12, 34, 56);
@@ -46,6 +63,12 @@ class HitBoxPlusConfigTest {
     }
 
     @Test
+    void patternDisplayNameIsSharedByVersionSpecificScreens() {
+        assertEquals("Full", HitboxPattern.FULL.displayName());
+        assertEquals("Dotted", HitboxPattern.DOTTED.displayName());
+    }
+
+    @Test
     void playerRelationsMoveBetweenFriendEnemyAndNeutral() {
         HitBoxPlusConfig config = new HitBoxPlusConfig();
 
@@ -75,6 +98,18 @@ class HitBoxPlusConfigTest {
 
         assertEquals(true, config.entityOverrides.containsKey("minecraft:copper_golem"));
         assertEquals(12, config.entityOverrides.get("minecraft:copper_golem").color.red);
+    }
+
+    @Test
+    void entityOverrideIdsNormalizeWithoutMinecraftIdentifier() {
+        HitBoxPlusConfig config = new HitBoxPlusConfig();
+        config.entityOverrides.put("zombie", new EntityHitboxConfig(true, new HitboxColorConfig(12, 34, 56)));
+        config.entityOverrides.put("minecraft:Zombie", new EntityHitboxConfig(true, new HitboxColorConfig(78, 90, 12)));
+
+        config.normalize();
+
+        assertEquals(true, config.entityOverrides.containsKey("minecraft:zombie"));
+        assertEquals(false, config.entityOverrides.containsKey("minecraft:Zombie"));
     }
 
     @Test
@@ -109,5 +144,9 @@ class HitBoxPlusConfigTest {
         assertEquals(163, passive.green);
         assertEquals(30, passive.blue);
         assertEquals(true, passive.showHitbox);
+    }
+
+    private static void assertSerialEntry(String fieldName) throws NoSuchFieldException {
+        assertTrue(HitBoxPlusConfig.class.getDeclaredField(fieldName).isAnnotationPresent(SerialEntry.class));
     }
 }

@@ -1,7 +1,6 @@
 package io.github.pingisfun.hitboxplus.config;
 
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
-import net.minecraft.util.Identifier;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -9,20 +8,41 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-//? if >=1.21.3
-@SerialEntry
 public final class HitBoxPlusConfig {
+    @SerialEntry
     public int configVersion = 1;
+
+    @SerialEntry
     private boolean enabled = true;
+
+    @SerialEntry
     public HitboxColorConfig defaultHitbox = new HitboxColorConfig(255, 255, 255);
+
+    @SerialEntry
     public HitboxColorConfig selfPlayer = new HitboxColorConfig(255, 255, 255);
+
+    @SerialEntry
     public HitboxColorConfig neutralPlayer = new HitboxColorConfig(255, 255, 255);
+
+    @SerialEntry
     public HitboxColorConfig friendPlayer = new HitboxColorConfig(10, 64, 12);
+
+    @SerialEntry
     public HitboxColorConfig enemyPlayer = new HitboxColorConfig(255, 63, 51);
+
+    @SerialEntry
     public boolean usePlayerTeamColors = false;
+
+    @SerialEntry
     public Map<EntityGroup, GroupHitboxConfig> groupHitboxes = createDefaultGroupHitboxes();
+
+    @SerialEntry
     public Map<String, EntityHitboxConfig> entityOverrides = new HashMap<>();
+
+    @SerialEntry
     public List<String> friends = new ArrayList<>();
+
+    @SerialEntry
     public List<String> enemies = new ArrayList<>();
 
     public boolean isEnabled() {
@@ -60,7 +80,7 @@ public final class HitBoxPlusConfig {
         }
 
         for (Map.Entry<String, EntityHitboxConfig> entry : overrides.entrySet()) {
-            Identifier id = Identifier.tryParse(entry.getKey());
+            String id = normalizeResourceId(entry.getKey());
             if (id == null) {
                 continue;
             }
@@ -68,11 +88,70 @@ public final class HitBoxPlusConfig {
             EntityHitboxConfig config = entry.getValue() == null ? new EntityHitboxConfig() : entry.getValue();
             config.normalize();
             if (config.enabled) {
-                normalized.put(id.toString(), config);
+                normalized.put(id, config);
             }
         }
 
         return normalized;
+    }
+
+    private static String normalizeResourceId(String value) {
+        if (value == null) {
+            return null;
+        }
+
+        String id = value.strip();
+        if (id.isEmpty()) {
+            return null;
+        }
+
+        int separator = id.indexOf(':');
+        String namespace;
+        String path;
+        if (separator < 0) {
+            namespace = "minecraft";
+            path = id;
+        } else {
+            if (separator != id.lastIndexOf(':')) {
+                return null;
+            }
+            namespace = id.substring(0, separator);
+            path = id.substring(separator + 1);
+        }
+
+        if (namespace.isEmpty() || path.isEmpty() || !isValidNamespace(namespace) || !isValidPath(path)) {
+            return null;
+        }
+
+        return namespace + ":" + path;
+    }
+
+    private static boolean isValidNamespace(String namespace) {
+        for (int index = 0; index < namespace.length(); index++) {
+            char character = namespace.charAt(index);
+            if (!isLowercaseLetter(character) && !isDigit(character) && character != '_' && character != '-' && character != '.') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isValidPath(String path) {
+        for (int index = 0; index < path.length(); index++) {
+            char character = path.charAt(index);
+            if (!isLowercaseLetter(character) && !isDigit(character) && character != '_' && character != '-' && character != '.' && character != '/') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isLowercaseLetter(char character) {
+        return character >= 'a' && character <= 'z';
+    }
+
+    private static boolean isDigit(char character) {
+        return character >= '0' && character <= '9';
     }
 
     public EntityHitboxConfig entityOverride(String entityId) {
