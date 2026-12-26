@@ -1,6 +1,7 @@
 package io.github.pingisfun.hitboxplus.config;
 
 import io.github.pingisfun.hitboxplus.HitBoxPlus;
+import io.github.pingisfun.hitboxplus.data.EntityGroupData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -10,6 +11,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.EvokerFangs;
 //? if >=26.2 {
 import static net.minecraft.world.entity.EntityTypes.EVOKER_FANGS;
@@ -32,7 +34,8 @@ final class PreviewModel {
                 ? BuiltInRegistries.ENTITY_TYPE.getValue(key) : null;
         var dimensions = type == null ? null : type.getDimensions();
         fallback = dimensions == null ? PreviewGeometry.Size.of(0, 0, 0)
-                : PreviewGeometry.Size.of(dimensions.width(), dimensions.height(), dimensions.eyeHeight());
+                : PreviewGeometry.Size.of(dimensions.width(), dimensions.height(), dimensions.eyeHeight(),
+                        PreviewGeometry.Size.hasEyes(id, EntityGroupData.ENTITY_GROUPS.get(type)));
     }
 
     PreviewGeometry.Size size() {
@@ -43,15 +46,23 @@ final class PreviewModel {
             if (world != null && type != null) {
                 try {
                     entity = create(client);
-                    // Detached entities never receive a network ID from the level.
-                    if (entity != null) entity.setId(-1);
+                    if (entity != null) {
+                        // Detached entities never receive a network ID from the level.
+                        entity.setId(-1);
+                        // Constructors can randomize head yaw. Match the preview's +Z look vector.
+                        entity.setYRot(0);
+                        entity.setXRot(0);
+                        entity.setYBodyRot(0);
+                        entity.setYHeadRot(0);
+                    }
                 } catch (RuntimeException e) {
                     unavailable(e);
                 }
             }
         }
         return entity == null ? fallback
-                : PreviewGeometry.Size.of(entity.getBbWidth(), entity.getBbHeight(), entity.getEyeHeight());
+                : PreviewGeometry.Size.of(entity.getBbWidth(), entity.getBbHeight(), entity.getEyeHeight(),
+                        entity instanceof LivingEntity);
     }
 
     private Entity create(Minecraft client) {

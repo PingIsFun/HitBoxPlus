@@ -32,7 +32,7 @@ python3 scripts/test-clients.py --version 1.21.5
 
 The runner uses the Gradle wrapper, JDK 25, Linux, Python 3.9+ with Pillow and NumPy, `xvfb-run`, Xvfb, and xauth. Install the graphics drivers needed to run Minecraft on the virtual display. On Ubuntu, `sudo apt install python3-pil python3-numpy xvfb xauth libgl1-mesa-dri mesa-vulkan-drivers` provides the test dependencies. The runner also searches `.gradle/client-tests/usr/bin` for a locally unpacked Xvfb package.
 
-Each client starts on a virtual display with DevAuth disabled, a temporary game directory, and a test-only Fabric mod from `src/clientTest`. It reaches the title screen, creates a singleplayer world, and looks at a stationary armor stand from four blocks away. The test changes HitBox+ settings in memory and captures six 1280×720 screenshots.
+Each client starts on a virtual display with DevAuth disabled, a temporary game directory, and a test-only Fabric mod from `src/clientTest`. It reaches the title screen, creates a singleplayer world, and looks at a stationary armor stand from four blocks away. The test changes HitBox+ settings in memory and captures eight 1280×720 screenshots.
 
 | Frame | Expected result |
 | --- | --- |
@@ -41,6 +41,8 @@ Each client starts on a virtual display with DevAuth disabled, a temporary game 
 | `dotted` | Repeated gaps in both magenta edges |
 | `hidden` | Debug hitboxes on, outline hidden, edges match the off frame |
 | `vanilla` | HitBox+ disabled, white vanilla outline restored |
+| `indicators` | Cyan eye line and yellow look direction, with an arrowhead on 1.21.11 and later |
+| `line` | Yellow look direction alone, with the eye line and arrowhead disabled |
 | `preview` | The Style editor shows a pending magenta player outline in the right pane |
 
 After the world screenshots, the test presses **B**, opens the default style, changes the color and thickness, rotates the preview, and captures it with the color picker open. It checks that solid, dotted, and preview edges are all four pixels wide at GUI scale 2 and that Cancel preserves the original settings.

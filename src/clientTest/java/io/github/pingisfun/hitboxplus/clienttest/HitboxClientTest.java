@@ -22,7 +22,7 @@ import java.util.List;
 public final class HitboxClientTest implements ClientModInitializer {
     private static final Logger LOGGER = LoggerFactory.getLogger("HitBoxPlusClientTest");
     private static final float THICKNESS = 4;
-    private static final List<String> FRAMES = List.of("off", "solid", "dotted", "hidden", "vanilla");
+    private static final List<String> FRAMES = List.of("off", "solid", "dotted", "hidden", "vanilla", "indicators", "line");
     private static final List<String> SCENE = List.of(
             "time set noon",
             "weather clear",
@@ -149,9 +149,15 @@ public final class HitboxClientTest implements ClientModInitializer {
         var style = new HitboxColorConfig(255, 0, 255);
         style.hitboxThickness = THICKNESS;
         style.hitboxPattern = name.equals("dotted") ? HitboxPattern.DOTTED : HitboxPattern.FULL;
-        style.showHitbox = !name.equals("hidden");
-        style.showEyeLine = false;
-        style.showLookDirection = false;
+        if (name.equals("indicators")) {
+            MinecraftDriver.commands(List.of("execute as @e[type=minecraft:armor_stand] at @s run tp @s ~ ~ ~ -90 0"));
+        }
+        style.showEyeLine = name.equals("indicators");
+        style.showLookDirection = style.showEyeLine || name.equals("line");
+        style.showHitbox = !name.equals("hidden") && !style.showLookDirection;
+        style.eyeLineColor = 0x00FFFF;
+        style.lookDirectionColor = 0xFFFF00;
+        style.showArrowhead = !name.equals("line");
         config.entityOverrides.put("minecraft:armor_stand", new EntityHitboxConfig(true, style));
         config.setEnabled(!name.equals("vanilla"));
         RuntimeHitboxState.rebuild(config);

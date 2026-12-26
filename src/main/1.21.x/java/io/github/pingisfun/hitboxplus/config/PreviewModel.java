@@ -1,6 +1,7 @@
 package io.github.pingisfun.hitboxplus.config;
 
 import io.github.pingisfun.hitboxplus.HitBoxPlus;
+import io.github.pingisfun.hitboxplus.data.EntityGroupData;
 //? if <1.21.11
 /*import io.github.pingisfun.hitboxplus.runtime.HitboxLineLayers;*/
 import net.minecraft.client.MinecraftClient;
@@ -9,6 +10,7 @@ import net.minecraft.client.network.OtherClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.EvokerFangsEntity;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
@@ -28,7 +30,8 @@ final class PreviewModel {
                 ? Registries.ENTITY_TYPE.get(key) : null;
         var dimensions = type == null ? null : type.getDimensions();
         fallback = dimensions == null ? PreviewGeometry.Size.of(0, 0, 0)
-                : PreviewGeometry.Size.of(dimensions.width(), dimensions.height(), dimensions.eyeHeight());
+                : PreviewGeometry.Size.of(dimensions.width(), dimensions.height(), dimensions.eyeHeight(),
+                        PreviewGeometry.Size.hasEyes(id, EntityGroupData.ENTITY_GROUPS.get(type)));
     }
 
     PreviewGeometry.Size size() {
@@ -39,13 +42,21 @@ final class PreviewModel {
             if (world != null && type != null) {
                 try {
                     entity = create(client);
+                    if (entity != null) {
+                        // Constructors can randomize head yaw. Match the preview's +Z look vector.
+                        entity.setYaw(0);
+                        entity.setPitch(0);
+                        entity.setBodyYaw(0);
+                        entity.setHeadYaw(0);
+                    }
                 } catch (RuntimeException e) {
                     unavailable(e);
                 }
             }
         }
         return entity == null ? fallback
-                : PreviewGeometry.Size.of(entity.getWidth(), entity.getHeight(), entity.getEyeHeight(entity.getPose()));
+                : PreviewGeometry.Size.of(entity.getWidth(), entity.getHeight(), entity.getStandingEyeHeight(),
+                        entity instanceof LivingEntity);
     }
 
     private Entity create(MinecraftClient client) {
@@ -91,8 +102,9 @@ final class PreviewModel {
             try {
                 matrices.translate(bounds.x() + bounds.width() / 2F, bounds.y() + bounds.height() / 2F, 150);
                 matrices.scale(frame.scale(), frame.scale(), -frame.scale());
+                var translation = frame.translation();
+                matrices.translate(translation.x, translation.y, translation.z);
                 matrices.multiply(frame.rotation());
-                matrices.translate(0, -frame.size().height() / 2, 0);
                 context.draw();
                 //? if >=1.21.5 {
                 /^net.minecraft.client.render.DiffuseLighting.enableGuiShaderLighting();

@@ -15,7 +15,10 @@ public final class HitboxColorConfig {
     public float hitboxThickness = DEFAULT_HITBOX_THICKNESS;
     public HitboxPattern hitboxPattern = HitboxPattern.FULL;
     public boolean showEyeLine = true;
+    public int eyeLineColor = 0xFF0000;
     public boolean showLookDirection = true;
+    public int lookDirectionColor = 0x0000FF;
+    public boolean showArrowhead = true;
 
     public HitboxColorConfig() {
         this(255, 255, 255);
@@ -41,6 +44,8 @@ public final class HitboxColorConfig {
         red = clamp(red);
         green = clamp(green);
         blue = clamp(blue);
+        eyeLineColor &= 0xFFFFFF;
+        lookDirectionColor &= 0xFFFFFF;
         hitboxThickness = clamp(hitboxThickness, MIN_HITBOX_THICKNESS, MAX_HITBOX_THICKNESS);
         if (hitboxPattern == null) {
             hitboxPattern = HitboxPattern.FULL;

@@ -268,7 +268,10 @@ public final class HitBoxPlusConfig {
         copy.hitboxThickness = color.hitboxThickness;
         copy.hitboxPattern = color.hitboxPattern;
         copy.showEyeLine = color.showEyeLine;
+        copy.eyeLineColor = color.eyeLineColor;
         copy.showLookDirection = color.showLookDirection;
+        copy.lookDirectionColor = color.lookDirectionColor;
+        copy.showArrowhead = color.showArrowhead;
         return copy;
     }
 

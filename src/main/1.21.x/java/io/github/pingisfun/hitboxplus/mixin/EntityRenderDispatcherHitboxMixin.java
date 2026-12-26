@@ -12,6 +12,7 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -45,7 +46,7 @@ public class EntityRenderDispatcherHitboxMixin {
             LegacyHitboxRenderer.draw(matrices, box, style);
         }
 
-        if (style.showEyeLine()) {
+        if (style.showEyeLine() && entity instanceof LivingEntity) {
             double eyeHeight = entity.getStandingEyeHeight();
             LegacyHitboxRenderer.drawBox(
                     matrices.peek(),
@@ -58,7 +59,7 @@ public class EntityRenderDispatcherHitboxMixin {
                             eyeHeight + 0.01D,
                             entity.getBoundingBox().maxZ - entity.getZ()
                     ),
-                    0xFFFF0000, HitboxPattern.FULL
+                    style.eyeLineArgb(), HitboxPattern.FULL
             );
         }
 
@@ -68,7 +69,7 @@ public class EntityRenderDispatcherHitboxMixin {
                     vertices,
                     new Vector3f(0.0F, entity.getStandingEyeHeight(), 0.0F),
                     entity.getRotationVec(tickDelta).multiply(2.0D),
-                    0xFF0000FF
+                    style.lookDirectionArgb()
             );
         }
 

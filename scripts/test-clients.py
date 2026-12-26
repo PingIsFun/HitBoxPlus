@@ -18,7 +18,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 GRADLE = ["./gradlew", "--console=plain", "--max-workers=4", "-Pdevauth.enabled=false"]
-FRAMES = ("off", "solid", "dotted", "hidden", "vanilla")
+FRAMES = ("off", "solid", "dotted", "hidden", "vanilla", "indicators", "line")
 THICKNESS = 4
 STAGES = ("launch", "menu", "world", *FRAMES, "config", "preview", "shutdown")
 OPTIONS = """onboardAccessibility:false
@@ -49,10 +49,22 @@ def edge_widths(mask):
     return transitions[1::2] - transitions[::2]
 
 
-def inspect_frame(path, baseline):
+def inspect_frame(path, baseline, version):
     with Image.open(path) as image:
         if image.size != (1280, 720):
             raise ValueError(f"Unexpected screenshot size {image.size}")
+        if path.stem in ("indicators", "line"):
+            rgb = np.asarray(image.convert("RGB").crop((340, 210, 940, 510)))
+            r, g, b = rgb.transpose(2, 0, 1)
+            eyes = (r < 60) & (g > 200) & (b > 200)
+            look = (r > 200) & (g > 200) & (b < 60)
+            metrics = {"eye_pixels": int(eyes.sum()), "look_pixels": int(look.sum()),
+                       "look_rows": int(look.any(axis=1).sum())}
+            # The stand looks horizontally across the screen. Only an arrowhead spans many rows.
+            has_arrow = path.stem == "indicators" and tuple(map(int, version.split("."))) >= (1, 21, 11)
+            shape = metrics["look_rows"] >= 40 if has_arrow else metrics["look_rows"] <= 5
+            passed = shape and (eyes.sum() > 80 if path.stem == "indicators" else not eyes.any()) and look.sum() > 220
+            return rgb, bool(passed), metrics
         # Keep the armor stand and gray wall, excluding chat, hand, hotbar and sky.
         rgb = np.asarray(image.convert("RGB").crop((550, 210, 730, 510)), dtype=np.int16)
     r, g, b = rgb.transpose(2, 0, 1)
@@ -103,7 +115,7 @@ def check_frames(directory, result):
     for name in FRAMES:
         path = directory / "screenshots" / f"{name}.png"
         try:
-            frame, passed, metrics = inspect_frame(path, baseline)
+            frame, passed, metrics = inspect_frame(path, baseline, result["version"])
         except (ValueError, OSError) as exc:
             result["checks"][name] = "inconclusive"
             result["errors"].append(f"{name} — {exc}")

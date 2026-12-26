@@ -1,7 +1,6 @@
 //? if >=1.21.5 && <1.21.9 {
 /*package io.github.pingisfun.hitboxplus.mixin;
 
-import com.google.common.collect.ImmutableList;
 import io.github.pingisfun.hitboxplus.runtime.DebugHitboxRenderOverrides;
 import io.github.pingisfun.hitboxplus.runtime.ResolvedHitboxStyle;
 import io.github.pingisfun.hitboxplus.runtime.RuntimeHitboxLookup;
@@ -9,7 +8,6 @@ import io.github.pingisfun.hitboxplus.runtime.RuntimeHitboxState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.entity.EntityRenderer;
-import net.minecraft.client.render.entity.state.EntityHitbox;
 import net.minecraft.client.render.entity.state.EntityHitboxAndView;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -20,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(EntityRenderer.class)
 public class EntityRendererHitboxStateMixin {
-    @Inject(method = "createHitbox", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "createHitbox", at = @At("RETURN"))
     private void hitboxplus$customizeHitboxState(
             Entity entity,
             float tickProgress,
@@ -29,49 +27,11 @@ public class EntityRendererHitboxStateMixin {
     ) {
         RuntimeHitboxLookup lookup = RuntimeHitboxState.lookup();
         EntityHitboxAndView hitboxAndView = cir.getReturnValue();
-        if (!lookup.isEnabled() || hitboxAndView == null) {
+        if (green || !lookup.isEnabled() || hitboxAndView == null) {
             return;
         }
 
-        ResolvedHitboxStyle style = resolveStyle(lookup, entity);
-        ImmutableList.Builder<EntityHitbox> hitboxes = ImmutableList.builder();
-        ImmutableList<EntityHitbox> originalHitboxes = hitboxAndView.hitboxes();
-        for (int index = 0; index < originalHitboxes.size(); index++) {
-            EntityHitbox hitbox = originalHitboxes.get(index);
-            boolean primary = index == 0;
-            if (primary && !style.showHitbox()) {
-                continue;
-            }
-            if (!primary && !style.showEyeLine()) {
-                continue;
-            }
-
-            EntityHitbox replacement = primary ? recolor(hitbox, style) : hitbox;
-            hitboxes.add(replacement);
-            DebugHitboxRenderOverrides.register(replacement, style, primary);
-        }
-
-        double viewX = style.showLookDirection() ? hitboxAndView.viewX() : 0.0D;
-        double viewY = style.showLookDirection() ? hitboxAndView.viewY() : 0.0D;
-        double viewZ = style.showLookDirection() ? hitboxAndView.viewZ() : 0.0D;
-        cir.setReturnValue(new EntityHitboxAndView(viewX, viewY, viewZ, hitboxes.build()));
-    }
-
-    private static EntityHitbox recolor(EntityHitbox hitbox, ResolvedHitboxStyle style) {
-        return new EntityHitbox(
-                hitbox.x0(),
-                hitbox.y0(),
-                hitbox.z0(),
-                hitbox.x1(),
-                hitbox.y1(),
-                hitbox.z1(),
-                hitbox.offsetX(),
-                hitbox.offsetY(),
-                hitbox.offsetZ(),
-                ((style.opaqueArgb() >> 16) & 0xFF) / 255.0F,
-                ((style.opaqueArgb() >> 8) & 0xFF) / 255.0F,
-                (style.opaqueArgb() & 0xFF) / 255.0F
-        );
+        DebugHitboxRenderOverrides.register(hitboxAndView, resolveStyle(lookup, entity));
     }
 
     private static ResolvedHitboxStyle resolveStyle(RuntimeHitboxLookup lookup, Entity entity) {

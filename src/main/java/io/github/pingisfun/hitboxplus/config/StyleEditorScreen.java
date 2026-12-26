@@ -27,6 +27,8 @@ import static net.minecraft.text.Text.literal;
 
 import java.awt.Color;
 import java.util.Locale;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 final class StyleEditorScreen extends YACLScreen {
     //? if >=26.1 {
@@ -57,7 +59,11 @@ final class StyleEditorScreen extends YACLScreen {
                                 .option(preview.thickness)
                                 .option(preview.pattern)
                                 .option(preview.eyeLine)
+                                .option(preview.eyeLineColor)
                                 .option(preview.lookDirection)
+                                .option(preview.lookDirectionColor)
+                                //? if >=1.21.11
+                                .option(preview.arrowhead)
                                 .build())
                         .build())
                 .build();
@@ -144,23 +150,17 @@ final class StyleEditorScreen extends YACLScreen {
         private final Option<Float> thickness;
         private final Option<HitboxPattern> pattern;
         private final Option<Boolean> eyeLine;
+        private final Option<Color> eyeLineColor;
         private final Option<Boolean> lookDirection;
+        private final Option<Color> lookDirectionColor;
+        private final Option<Boolean> arrowhead;
         private OptionDescriptionWidget panel;
         private PreviewGeometry.Bounds bounds;
 
         private Preview(String entityId, HitboxColorConfig defaults, HitboxColorConfig config) {
             model = new PreviewModel(entityId);
             description = OptionDescription.createBuilder().customImage(this).build();
-            color = Option.<Color>createBuilder()
-                    .name(literal("Color"))
-                    .description(description)
-                    .binding(defaults.toAwtColor(), config::toAwtColor, config::setAwtColor)
-                    //? if >=1.21.9 && <1.21.10 {
-                    /*.customController(RgbColorController::new)
-                    *///?} else {
-                    .controller(option -> ColorControllerBuilder.create(option).allowAlpha(false))
-                    //?}
-                    .build();
+            color = colorOption("Color", defaults.toAwtColor(), config::toAwtColor, config::setAwtColor);
             hitbox = Option.<Boolean>createBuilder()
                     .name(literal("Show hitbox"))
                     .description(description)
@@ -190,19 +190,42 @@ final class StyleEditorScreen extends YACLScreen {
                     .binding(defaults.showEyeLine, () -> config.showEyeLine, value -> config.showEyeLine = value)
                     .controller(TickBoxControllerBuilder::create)
                     .build();
+            eyeLineColor = colorOption("Eye line color", new Color(defaults.eyeLineColor),
+                    () -> new Color(config.eyeLineColor), value -> config.eyeLineColor = value.getRGB() & 0xFFFFFF);
             lookDirection = Option.<Boolean>createBuilder()
                     .name(literal("Look direction"))
                     .description(description)
                     .binding(defaults.showLookDirection, () -> config.showLookDirection, value -> config.showLookDirection = value)
                     .controller(TickBoxControllerBuilder::create)
                     .build();
+            lookDirectionColor = colorOption("Look direction color", new Color(defaults.lookDirectionColor),
+                    () -> new Color(config.lookDirectionColor), value -> config.lookDirectionColor = value.getRGB() & 0xFFFFFF);
+            arrowhead = Option.<Boolean>createBuilder()
+                    .name(literal("Show arrowhead"))
+                    .description(description)
+                    .binding(defaults.showArrowhead, () -> config.showArrowhead, value -> config.showArrowhead = value)
+                    .controller(TickBoxControllerBuilder::create)
+                    .build();
+        }
+
+        private Option<Color> colorOption(String name, Color defaultColor, Supplier<Color> get, Consumer<Color> set) {
+            return Option.<Color>createBuilder()
+                    .name(literal(name))
+                    .description(description)
+                    .binding(defaultColor, get, set)
+                    //? if >=1.21.9 && <1.21.10 {
+                    /*.customController(RgbColorController::new)
+                    *///?} else {
+                    .controller(option -> ColorControllerBuilder.create(option).allowAlpha(false))
+                    //?}
+                    .build();
         }
 
         private ResolvedHitboxStyle pendingStyle() {
-            Color rgb = color.pendingValue();
-            return new ResolvedHitboxStyle(rgb.getRed() / 255F, rgb.getGreen() / 255F, rgb.getBlue() / 255F,
-                    hitbox.pendingValue(), thickness.pendingValue(), pattern.pendingValue(),
-                    eyeLine.pendingValue(), lookDirection.pendingValue());
+            return new ResolvedHitboxStyle(color.pendingValue().getRGB(), hitbox.pendingValue(),
+                    thickness.pendingValue(), pattern.pendingValue(), eyeLine.pendingValue(),
+                    eyeLineColor.pendingValue().getRGB(), lookDirection.pendingValue(),
+                    lookDirectionColor.pendingValue().getRGB(), arrowhead.pendingValue());
         }
 
         @Override
@@ -217,12 +240,13 @@ final class StyleEditorScreen extends YACLScreen {
                 return 0;
             }
             bounds = new PreviewGeometry.Bounds(x, y + 3, width, height - 15);
-            var frame = view.frame(bounds, model.size());
+            var style = pendingStyle();
+            var frame = view.frame(bounds, model.size(), style);
             int bottom = bounds.y() + bounds.height();
             context.fill(x, bounds.y(), x + width, bottom, 0xA012151C);
             context.enableScissor(x, bounds.y(), x + width, bottom);
             try {
-                frame.draw(pendingStyle(), PreviewModel.stroke(context, true),
+                frame.draw(style, PreviewModel.stroke(context, true),
                         () -> model.draw(context, frame), PreviewModel.stroke(context, false));
             } finally {
                 context.disableScissor();

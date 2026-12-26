@@ -1,6 +1,7 @@
 package io.github.pingisfun.hitboxplus.config;
 
 import com.google.gson.JsonParser;
+import io.github.pingisfun.hitboxplus.runtime.ResolvedHitboxStyle;
 import dev.isxander.yacl3.config.v2.api.ConfigClassHandler;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
 import dev.isxander.yacl3.config.v2.api.serializer.GsonConfigSerializerBuilder;
@@ -61,6 +62,43 @@ class HitBoxPlusConfigTest {
         assertFalse(handler.instance().pickBlockCycling);
         assertEquals(PlayerRelation.FRIEND, handler.instance().playerRelation("Steve"));
         assertEquals(PlayerRelation.ENEMY, handler.instance().playerRelation("Alex"));
+    }
+
+    @Test
+    void oldStylesGetVanillaIndicatorsAndCustomIndicatorsSurviveReloadAndTeamColors(@TempDir Path directory) throws IOException {
+        Path path = directory.resolve("hitboxplus.json5");
+        var handler = ConfigClassHandler.createBuilder(HitBoxPlusConfig.class)
+                .serializer(config -> GsonConfigSerializerBuilder.create(config).setPath(path).setJson5(true).build())
+                .build();
+        handler.save();
+        var legacy = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+        var player = legacy.getAsJsonObject("neutralPlayer");
+        player.remove("eye_line_color");
+        player.remove("look_direction_color");
+        player.remove("show_arrowhead");
+        player.addProperty("show_eye_line", false);
+        Files.writeString(path, legacy.toString());
+        handler.load();
+        handler.instance().normalize();
+        var style = handler.instance().neutralPlayer;
+        assertFalse(style.showEyeLine);
+        assertEquals(0xFF0000, style.eyeLineColor);
+        assertEquals(0x0000FF, style.lookDirectionColor);
+        assertTrue(style.showArrowhead);
+
+        style.eyeLineColor = 0x224466;
+        style.lookDirectionColor = 0;
+        style.showArrowhead = false;
+        handler.save();
+        handler.instance().neutralPlayer = new HitboxColorConfig();
+        handler.load();
+        handler.instance().normalize();
+        var saved = handler.instance().neutralPlayer;
+        assertFalse(saved.showArrowhead);
+        var team = ResolvedHitboxStyle.fromConfig(saved).withRgb(0x00FF00);
+        assertEquals(0xFF224466, team.eyeLineArgb());
+        assertEquals(0xFF000000, team.lookDirectionArgb());
+        assertFalse(team.showArrowhead());
     }
 
     @Test

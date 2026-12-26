@@ -81,7 +81,7 @@ public class EntityHitboxDebugRendererMixin {
         if (!style.showEyeLine()) {
             return null;
         }
-        return original.call(box, drawStyle);
+        return original.call(box, DrawStyle.stroked(style.eyeLineArgb(), drawStyle.strokeWidth()));
     }
 
     @WrapOperation(
@@ -110,7 +110,9 @@ public class EntityHitboxDebugRendererMixin {
         if (!style.showLookDirection()) {
             return null;
         }
-        return original.call(start, end, color);
+        return style.showArrowhead()
+                ? original.call(start, end, style.lookDirectionArgb())
+                : GizmoDrawing.line(start, end, style.lookDirectionArgb(), 2.5F);
     }
 
     private static void drawPatternedBox(Box box, ResolvedHitboxStyle style) {
