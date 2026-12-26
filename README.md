@@ -13,7 +13,7 @@ HitBoxPlus is a client-side Fabric mod that lets you customize Minecraft’s deb
 
 ## Installation
 
-HitBoxPlus 1.0.2 builds a separate Fabric JAR for each supported Minecraft release.
+HitBoxPlus 1.1.0 builds a separate Fabric JAR for each supported Minecraft release.
 
 | Minecraft | Game Java version |
 | --- | --- |
@@ -38,13 +38,13 @@ Drag the preview with the left mouse button to rotate it. In a world, the previe
 
 ## Building
 
-Install JDK 25 for Gradle and Fabric Loom. Run `./gradlew buildAndCollect` to test and package every target, or `./gradlew :26.4.1:buildAndCollect` for one version. Installable JARs are in `build/libs/1.0.2/`. The `-sources.jar` files are for development.
+Install JDK 25 for Gradle and Fabric Loom. Run `./gradlew buildAndCollect` to test and package every target, or `./gradlew :26.4.1:buildAndCollect` for one version. Installable JARs are in `build/libs/1.1.0/`. The `-sources.jar` files are for development.
 
 Stonecutter uses 26.4.1 as the active development version. The 26.x targets share the sources under `src/main/26.1` and tests under `src/test/26.1`.
 
-## Modrinth release notes
+## Release notes
 
-Before tagging a release, replace [CHANGELOG.md](CHANGELOG.md) with the Markdown notes for that release only. The build saves the tagged file with the release metadata. Each Minecraft build published to Modrinth displays those same notes.
+Before tagging a release, replace [CHANGELOG.md](CHANGELOG.md) with the Markdown notes for that release only. The GitHub release and each Minecraft build on Modrinth display the notes from the tagged file.
 
 ## Local client tests
 
