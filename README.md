@@ -1,6 +1,10 @@
 # HitBoxPlus
 
-A client-side Fabric mod for customizing Minecraft entity hitbox colors.
+HitBoxPlus is a client-side Fabric mod that lets you customize Minecraft’s debug hitboxes for players, groups, and individual entity types. Choose solid or dotted outlines, adjust their thickness, and set separate colors for the hitbox, eye line, and look direction.
+
+![A cow with a dotted cyan hitbox, a creeper with a red hitbox, yellow eye line and cyan arrow, and a pig with a yellow hitbox](docs/screenshots/hitboxes.png)
+
+## Installation
 
 HitBoxPlus 1.0.2 builds a separate Fabric JAR for each supported Minecraft release.
 
@@ -11,9 +15,19 @@ HitBoxPlus 1.0.2 builds a separate Fabric JAR for each supported Minecraft relea
 
 Install the JAR matching your Minecraft version with Fabric API and YetAnotherConfigLib (YACL).
 
+## Customizing hitboxes
+
 Press **B** in-game to open HitBox+ settings. To change the shortcut, go to **Options → Controls → Key Binds → HitBox+**. You can also open settings through Mod Menu if installed.
 
-Choose **Edit** beside a hitbox style to preview changes before saving. Drag the preview with the left mouse button to rotate it. In a world, the preview shows a sample entity. From the main menu or when the model is unavailable, it shows the wireframe alone.
+To give creepers their own style, open **Entities**, select **Add** beside **Creeper**, then choose **Edit** under **Active overrides**. Enable Minecraft’s debug hitboxes to see the result in your world.
+
+| Choose an entity | Preview its style |
+| --- | --- |
+| ![Entities tab with Edit highlighted for Creeper](docs/screenshots/entities.png) | ![Style editor showing the creeper’s red outline, yellow eye line, and cyan look direction](docs/screenshots/style-editor.png) |
+
+Drag the preview with the left mouse button to rotate it. In a world, the preview shows a sample entity. From the main menu or when the model is unavailable, it shows the wireframe alone.
+
+**Eye line** marks eye height on living entities. **Look direction** shows where the entity is facing. On Minecraft 1.21.11 and later, turn off **Show arrowhead** to keep just the direction line.
 
 ## Building
 
