@@ -26,7 +26,7 @@ public final class HitboxClientTest implements ClientModInitializer {
             "execute at @p run tp @p ~ 200 ~ 0 9"
     );
 
-    private enum Stage { TITLE, WORLD, SCENE, SETTLE, CAPTURE, DONE }
+    private enum Stage { TITLE, WORLD, SCENE, SETTLE, CAPTURE, CONFIG, DONE }
 
     private Stage stage = Stage.TITLE;
     private int frame;
@@ -70,12 +70,20 @@ public final class HitboxClientTest implements ClientModInitializer {
             case CAPTURE -> {
                 if (!captured) return;
                 if (++frame == FRAMES.size()) {
-                    stage = Stage.DONE;
-                    LOGGER.info("HBP_TEST shutdown");
-                    MinecraftDriver.stop();
+                    stage = Stage.CONFIG;
+                    MinecraftDriver.pressConfigKey();
                 } else {
                     configureFrame();
                 }
+            }
+            case CONFIG -> {
+                if (!MinecraftDriver.configOpen()) {
+                    throw new IllegalStateException("B did not open HitBox+ settings");
+                }
+                LOGGER.info("HBP_TEST config");
+                stage = Stage.DONE;
+                LOGGER.info("HBP_TEST shutdown");
+                MinecraftDriver.stop();
             }
             case DONE -> {}
         }

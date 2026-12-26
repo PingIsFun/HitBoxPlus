@@ -9,7 +9,9 @@ HitBoxPlus 1.0.2 builds a separate Fabric JAR for each supported Minecraft relea
 | 1.21 through 1.21.11 | 21 |
 | 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4, 26.4.1 | 25 |
 
-Install the JAR matching your Minecraft version with Fabric API and YetAnotherConfigLib (YACL). Mod Menu is optional and provides access to the settings screen.
+Install the JAR matching your Minecraft version with Fabric API and YetAnotherConfigLib (YACL).
+
+Press **B** in-game to open HitBox+ settings. To change the shortcut, go to **Options → Controls → Key Binds → HitBox+**. You can also open settings through Mod Menu if installed.
 
 ## Building
 
@@ -37,6 +39,8 @@ Each client starts on a virtual display with DevAuth disabled, a temporary game 
 | `dotted` | Repeated gaps in both magenta edges |
 | `hidden` | Debug hitboxes on, outline hidden, edges match the off frame |
 | `vanilla` | HitBox+ disabled, white vanilla outline restored |
+
+After the last screenshot, the test simulates pressing **B** and checks that the settings screen opens.
 
 After Gradle prepares the clients, each launch has a three-minute timeout. The runner continues to the next version after a failure. The command exits nonzero for failures, infrastructure errors, or inconclusive screenshots. Ordinary builds and `runClient` do not load the test mod.
 

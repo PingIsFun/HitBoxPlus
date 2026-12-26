@@ -1,7 +1,10 @@
 package io.github.pingisfun.hitboxplus.clienttest;
 
+import dev.isxander.yacl3.gui.YACLScreen;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.ScreenshotRecorder;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.resource.DataConfiguration;
@@ -73,6 +76,14 @@ final class MinecraftDriver {
                 //? if >=1.21.6
                 1,
                 message -> done.run());
+    }
+
+    static void pressConfigKey() {
+        KeyBinding.onKeyPressed(InputUtil.fromTranslationKey("key.keyboard.b"));
+    }
+
+    static boolean configOpen() {
+        return CLIENT.currentScreen instanceof YACLScreen;
     }
 
     static void stop() {

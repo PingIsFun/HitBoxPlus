@@ -1,5 +1,8 @@
 package io.github.pingisfun.hitboxplus.clienttest;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import dev.isxander.yacl3.gui.YACLScreen;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
@@ -64,6 +67,18 @@ final class MinecraftDriver {
         /*var target = CLIENT.getMainRenderTarget();
         *///?}
         Screenshot.grab(CLIENT.gameDirectory, name, target, 1, message -> done.run());
+    }
+
+    static void pressConfigKey() {
+        KeyMapping.click(InputConstants.getKey("key.keyboard.b"));
+    }
+
+    static boolean configOpen() {
+        //? if >=26.2 {
+        return CLIENT.gui.screen() instanceof YACLScreen;
+        //?} else {
+        /*return CLIENT.screen instanceof YACLScreen;*/
+        //?}
     }
 
     static void stop() {

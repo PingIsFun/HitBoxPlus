@@ -19,7 +19,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 GRADLE = ["./gradlew", "--console=plain", "--max-workers=4", "-Pdevauth.enabled=false"]
 FRAMES = ("off", "solid", "dotted", "hidden", "vanilla")
-STAGES = ("launch", "menu", "world", *FRAMES, "shutdown")
+STAGES = ("launch", "menu", "world", *FRAMES, "config", "shutdown")
 OPTIONS = """onboardAccessibility:false
 showAutosaveIndicator:false
 pauseOnLostFocus:false
@@ -159,7 +159,7 @@ def assess(version, directory, code):
         result["loader"] = launch_info[2]
     if mod_info:
         result["mod"] = mod_info[1]
-    for stage in ("launch", "menu", "world"):
+    for stage in ("launch", "menu", "world", "config"):
         checks[stage] = "pass" if stage in stages else "skipped"
     if code != 0 or stages != list(STAGES):
         last = stages[-1] if stages else "startup"
