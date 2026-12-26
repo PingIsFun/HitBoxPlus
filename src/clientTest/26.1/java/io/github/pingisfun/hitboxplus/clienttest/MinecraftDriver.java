@@ -7,6 +7,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -73,12 +75,20 @@ final class MinecraftDriver {
         KeyMapping.click(InputConstants.getKey("key.keyboard.b"));
     }
 
-    static boolean configOpen() {
+    static YACLScreen configScreen() {
         //? if >=26.2 {
-        return CLIENT.gui.screen() instanceof YACLScreen;
+        return CLIENT.gui.screen() instanceof YACLScreen screen ? screen : null;
         //?} else {
-        /*return CLIENT.screen instanceof YACLScreen;*/
+        /*return CLIENT.screen instanceof YACLScreen screen ? screen : null;*/
         //?}
+    }
+
+    static boolean dragAndOpenPicker(YACLScreen screen) {
+        var left = new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0);
+        var end = new MouseButtonEvent(457, 150, left);
+        return screen.mouseClicked(new MouseButtonEvent(530, 135, left), false)
+                && screen.mouseDragged(end, -73, 15) && screen.mouseReleased(end)
+                && screen.mouseClicked(new MouseButtonEvent(378, 56, left), false);
     }
 
     static void stop() {

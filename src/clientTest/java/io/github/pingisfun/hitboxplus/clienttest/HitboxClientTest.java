@@ -1,7 +1,11 @@
 package io.github.pingisfun.hitboxplus.clienttest;
 
+import dev.isxander.yacl3.api.ButtonOption;
+import dev.isxander.yacl3.api.Option;
+import dev.isxander.yacl3.gui.YACLScreen;
 import io.github.pingisfun.hitboxplus.config.EntityHitboxConfig;
 import io.github.pingisfun.hitboxplus.config.HitBoxPlusConfig;
+import io.github.pingisfun.hitboxplus.config.HitBoxPlusConfigManager;
 import io.github.pingisfun.hitboxplus.config.HitboxColorConfig;
 import io.github.pingisfun.hitboxplus.config.HitboxPattern;
 import io.github.pingisfun.hitboxplus.runtime.RuntimeHitboxState;
@@ -11,6 +15,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.awt.Color;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -26,12 +31,13 @@ public final class HitboxClientTest implements ClientModInitializer {
             "execute at @p run tp @p ~ 200 ~ 0 9"
     );
 
-    private enum Stage { TITLE, WORLD, SCENE, SETTLE, CAPTURE, CONFIG, DONE }
+    private enum Stage { TITLE, WORLD, SCENE, SETTLE, CAPTURE, CONFIG, PREVIEW, CANCEL, DONE }
 
     private Stage stage = Stage.TITLE;
     private int frame;
     private int ticks;
     private volatile boolean captured;
+    private YACLScreen editor;
 
     @Override
     public void onInitializeClient() {
@@ -77,15 +83,54 @@ public final class HitboxClientTest implements ClientModInitializer {
                 }
             }
             case CONFIG -> {
-                if (!MinecraftDriver.configOpen()) {
+                var screen = MinecraftDriver.configScreen();
+                if (screen == null) {
                     throw new IllegalStateException("B did not open HitBox+ settings");
                 }
                 LOGGER.info("HBP_TEST config");
+                previewDefaultStyle(screen);
+                ticks = 10;
+                stage = Stage.PREVIEW;
+            }
+            case PREVIEW -> {
+                if (ticks == 5 && (!MinecraftDriver.dragAndOpenPicker(editor) || !editor.popupControllerVisible)) {
+                    throw new IllegalStateException("Could not rotate preview and open the color picker");
+                }
+                if (--ticks > 0) return;
+                LOGGER.info("HBP_TEST preview");
+                captured = false;
+                stage = Stage.CANCEL;
+                MinecraftDriver.screenshot("preview.png", () -> captured = true);
+            }
+            case CANCEL -> {
+                if (!captured) return;
+                editor.clearPopupControllerWidget();
+                editor.cancelOrReset();
+                if (MinecraftDriver.configScreen() == null || MinecraftDriver.configScreen() == editor
+                        || !HitBoxPlusConfigManager.config().defaultHitbox.toAwtColor().equals(Color.WHITE)) {
+                    throw new IllegalStateException("Cancel did not return to settings with the original color");
+                }
                 stage = Stage.DONE;
                 LOGGER.info("HBP_TEST shutdown");
                 MinecraftDriver.stop();
             }
             case DONE -> {}
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private void previewDefaultStyle(YACLScreen screen) {
+        var edit = screen.config.categories().get(0).groups().stream()
+                .flatMap(group -> group.options().stream())
+                .filter(ButtonOption.class::isInstance).map(ButtonOption.class::cast).findFirst().orElseThrow();
+        edit.action().accept(screen, edit);
+        editor = MinecraftDriver.configScreen();
+        var color = editor.config.categories().get(0).groups().stream()
+                .flatMap(group -> group.options().stream())
+                .filter(option -> option.pendingValue() instanceof Color).findFirst().orElseThrow();
+        ((Option<Color>) color).requestSet(Color.MAGENTA);
+        if (!color.changed() || !HitBoxPlusConfigManager.config().defaultHitbox.toAwtColor().equals(Color.WHITE)) {
+            throw new IllegalStateException("Preview must use the pending color without applying it");
         }
     }
 

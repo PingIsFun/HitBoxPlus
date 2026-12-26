@@ -12,9 +12,6 @@ import dev.isxander.yacl3.api.utils.Dimension;
 import dev.isxander.yacl3.gui.AbstractWidget;
 import dev.isxander.yacl3.gui.YACLScreen;
 import dev.isxander.yacl3.gui.controllers.ControllerWidget;
-import dev.isxander.yacl3.api.controller.ColorControllerBuilder;
-import dev.isxander.yacl3.api.controller.EnumControllerBuilder;
-import dev.isxander.yacl3.api.controller.FloatSliderControllerBuilder;
 import dev.isxander.yacl3.api.controller.StringControllerBuilder;
 import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
 import net.minecraft.client.gui.DrawContext;
@@ -137,11 +134,12 @@ public final class HitBoxPlusConfigScreen {
             builder.option(twoActionRow(
                     group.displayName(),
                     "Edit",
-                    () -> MinecraftClient.getInstance().setScreen(styleScreen(
+                    () -> MinecraftClient.getInstance().setScreen(StyleEditorScreen.create(
                             create(parent, HitBoxPlusConfigManager.config(), InitialCategory.GROUPS),
                             group.displayName(),
                             defaultConfig.color,
-                            groupConfig.color
+                            groupConfig.color,
+                            PreviewGeometry.example(group)
                     )),
                     () -> groupConfig.enabled ? "Enabled" : "Disabled",
                     () -> groupConfig.enabled ? Formatting.GREEN : Formatting.RED,
@@ -190,6 +188,7 @@ public final class HitBoxPlusConfigScreen {
             String displayName = entityDisplayName(id);
             builder.option(entityOverrideRow(
                     parent,
+                    id,
                     displayName,
                     defaults.defaultHitbox,
                     override.color,
@@ -257,49 +256,21 @@ public final class HitBoxPlusConfigScreen {
             HitboxColorConfig config,
             InitialCategory returnCategory
     ) {
-        return styleRow(parent, name, defaults, config, returnCategory, name);
-    }
-
-    private static ButtonOption styleRow(
-            Screen parent,
-            String rowName,
-            HitboxColorConfig defaults,
-            HitboxColorConfig config,
-            InitialCategory returnCategory,
-            String screenName
-    ) {
         return ButtonOption.createBuilder()
-                .name(Text.literal(rowName))
+                .name(Text.literal(name))
                 .text(Text.literal("Edit"))
                 .action((screen, option) -> MinecraftClient.getInstance().setScreen(
-                        styleScreen(
+                        StyleEditorScreen.create(
                                 create(parent, HitBoxPlusConfigManager.config(), returnCategory),
-                                screenName,
-                                defaults,
-                                config
+                                name, defaults, config, PreviewGeometry.PLAYER
                         )
                 ))
                 .build();
     }
 
-    private static Screen styleScreen(Screen parent, String name, HitboxColorConfig defaults, HitboxColorConfig config) {
-        YetAnotherConfigLib yacl = YetAnotherConfigLib.createBuilder()
-                .title(Text.literal("HitBox+ - " + name))
-                .save(HitBoxPlusConfigManager::save)
-                .category(ConfigCategory.createBuilder()
-                        .name(Text.literal("Style"))
-                        .group(OptionGroup.createBuilder()
-                                .name(Text.literal(name))
-                                .options(styleOptions("", defaults, config))
-                                .build())
-                        .build())
-                .build();
-
-        return yacl.generateScreen(parent);
-    }
-
     private static Option<TwoActionRow> entityOverrideRow(
             Screen parent,
+            String entityId,
             String displayName,
             HitboxColorConfig defaults,
             HitboxColorConfig config,
@@ -308,11 +279,9 @@ public final class HitBoxPlusConfigScreen {
         return twoActionRow(
                 displayName,
                 "Edit",
-                () -> MinecraftClient.getInstance().setScreen(styleScreen(
+                () -> MinecraftClient.getInstance().setScreen(StyleEditorScreen.create(
                         create(parent, HitBoxPlusConfigManager.config(), InitialCategory.ENTITIES),
-                        displayName,
-                        defaults,
-                        config
+                        displayName, defaults, config, entityId
                 )),
                 () -> "Remove",
                 () -> Formatting.RED,
@@ -334,50 +303,6 @@ public final class HitBoxPlusConfigScreen {
                 .binding(actions, () -> actions, ignored -> {
                 })
                 .customController(TwoActionRowController::new)
-                .build();
-    }
-
-    private static List<Option<?>> styleOptions(String prefix, HitboxColorConfig defaults, HitboxColorConfig config) {
-        return List.of(
-                colorOption(prefix + "Color", defaults, config),
-                Option.<Boolean>createBuilder()
-                        .name(Text.literal(prefix + "Show hitbox"))
-                        .binding(defaults.showHitbox, () -> config.showHitbox, value -> config.showHitbox = value)
-                        .controller(TickBoxControllerBuilder::create)
-                        .build(),
-                Option.<Float>createBuilder()
-                        .name(Text.literal(prefix + "Thickness"))
-                        .binding(defaults.hitboxThickness, () -> config.hitboxThickness, value -> config.hitboxThickness = value)
-                        .controller(option -> FloatSliderControllerBuilder.create(option)
-                                .range(HitboxColorConfig.MIN_HITBOX_THICKNESS, HitboxColorConfig.MAX_HITBOX_THICKNESS)
-                                .step(0.5F)
-                                .formatValue(value -> Text.literal(String.format(java.util.Locale.ROOT, "%.1f", value))))
-                        .build(),
-                Option.<HitboxPattern>createBuilder()
-                        .name(Text.literal(prefix + "Pattern"))
-                        .binding(defaults.hitboxPattern, () -> config.hitboxPattern, value -> config.hitboxPattern = value)
-                        .controller(option -> EnumControllerBuilder.create(option)
-                                .enumClass(HitboxPattern.class)
-                                .formatValue(pattern -> Text.literal(pattern.displayName())))
-                        .build(),
-                Option.<Boolean>createBuilder()
-                        .name(Text.literal(prefix + "Eye line"))
-                        .binding(defaults.showEyeLine, () -> config.showEyeLine, value -> config.showEyeLine = value)
-                        .controller(TickBoxControllerBuilder::create)
-                        .build(),
-                Option.<Boolean>createBuilder()
-                        .name(Text.literal(prefix + "Look direction"))
-                        .binding(defaults.showLookDirection, () -> config.showLookDirection, value -> config.showLookDirection = value)
-                        .controller(TickBoxControllerBuilder::create)
-                        .build()
-        );
-    }
-
-    private static Option<java.awt.Color> colorOption(String name, HitboxColorConfig defaults, HitboxColorConfig config) {
-        return Option.<java.awt.Color>createBuilder()
-                .name(Text.literal(name))
-                .binding(defaults.toAwtColor(), config::toAwtColor, config::setAwtColor)
-                .controller(option -> ColorControllerBuilder.create(option).allowAlpha(false))
                 .build();
     }
 

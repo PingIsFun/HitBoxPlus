@@ -82,8 +82,21 @@ final class MinecraftDriver {
         KeyBinding.onKeyPressed(InputUtil.fromTranslationKey("key.keyboard.b"));
     }
 
-    static boolean configOpen() {
-        return CLIENT.currentScreen instanceof YACLScreen;
+    static YACLScreen configScreen() {
+        return CLIENT.currentScreen instanceof YACLScreen screen ? screen : null;
+    }
+
+    static boolean dragAndOpenPicker(YACLScreen screen) {
+        //? if >=1.21.9 {
+        var left = new net.minecraft.client.input.MouseInput(0, 0);
+        var end = new net.minecraft.client.gui.Click(457, 150, left);
+        return screen.mouseClicked(new net.minecraft.client.gui.Click(530, 135, left), false)
+                && screen.mouseDragged(end, -73, 15) && screen.mouseReleased(end)
+                && screen.mouseClicked(new net.minecraft.client.gui.Click(378, 56, left), false);
+        //?} else {
+        /*return screen.mouseClicked(530, 135, 0) && screen.mouseDragged(457, 150, 0, -73, 15)
+                && screen.mouseReleased(457, 150, 0) && screen.mouseClicked(378, 56, 0);*/
+        //?}
     }
 
     static void stop() {

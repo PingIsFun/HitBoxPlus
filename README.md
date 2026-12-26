@@ -13,6 +13,8 @@ Install the JAR matching your Minecraft version with Fabric API and YetAnotherCo
 
 Press **B** in-game to open HitBox+ settings. To change the shortcut, go to **Options → Controls → Key Binds → HitBox+**. You can also open settings through Mod Menu if installed.
 
+Choose **Edit** beside a hitbox style to preview changes before saving. Drag the preview with the left mouse button to rotate it. In a world, the preview shows a sample entity. From the main menu or when the model is unavailable, it shows the wireframe alone.
+
 ## Building
 
 Install JDK 25 for Gradle and Fabric Loom. Run `./gradlew buildAndCollect` to test and package every target, or `./gradlew :26.4.1:buildAndCollect` for one version. Installable JARs are in `build/libs/1.0.2/`. The `-sources.jar` files are for development.
@@ -30,7 +32,7 @@ python3 scripts/test-clients.py --version 1.21.5
 
 The runner uses the Gradle wrapper, JDK 25, Linux, Python 3.9+ with Pillow and NumPy, `xvfb-run`, Xvfb, and xauth. Install the graphics drivers needed to run Minecraft on the virtual display. On Ubuntu, `sudo apt install python3-pil python3-numpy xvfb xauth libgl1-mesa-dri mesa-vulkan-drivers` provides the test dependencies. The runner also searches `.gradle/client-tests/usr/bin` for a locally unpacked Xvfb package.
 
-Each client starts on a virtual display with DevAuth disabled, a temporary game directory, and a test-only Fabric mod from `src/clientTest`. It reaches the title screen, creates a singleplayer world, and looks at a stationary armor stand from four blocks away. The test changes HitBox+ settings in memory and captures five 1280×720 screenshots.
+Each client starts on a virtual display with DevAuth disabled, a temporary game directory, and a test-only Fabric mod from `src/clientTest`. It reaches the title screen, creates a singleplayer world, and looks at a stationary armor stand from four blocks away. The test changes HitBox+ settings in memory and captures six 1280×720 screenshots.
 
 | Frame | Expected result |
 | --- | --- |
@@ -39,8 +41,9 @@ Each client starts on a virtual display with DevAuth disabled, a temporary game 
 | `dotted` | Repeated gaps in both magenta edges |
 | `hidden` | Debug hitboxes on, outline hidden, edges match the off frame |
 | `vanilla` | HitBox+ disabled, white vanilla outline restored |
+| `preview` | The Style editor shows a pending magenta player outline in the right pane |
 
-After the last screenshot, the test simulates pressing **B** and checks that the settings screen opens.
+After the world screenshots, the test presses **B**, opens the default style, changes the color, rotates the preview, and captures it with the color picker open. It then checks that Cancel preserves the original color.
 
 After Gradle prepares the clients, each launch has a three-minute timeout. The runner continues to the next version after a failure. The command exits nonzero for failures, infrastructure errors, or inconclusive screenshots. Ordinary builds and `runClient` do not load the test mod.
 

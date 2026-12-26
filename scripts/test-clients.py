@@ -19,7 +19,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 GRADLE = ["./gradlew", "--console=plain", "--max-workers=4", "-Pdevauth.enabled=false"]
 FRAMES = ("off", "solid", "dotted", "hidden", "vanilla")
-STAGES = ("launch", "menu", "world", *FRAMES, "config", "shutdown")
+STAGES = ("launch", "menu", "world", *FRAMES, "config", "preview", "shutdown")
 OPTIONS = """onboardAccessibility:false
 showAutosaveIndicator:false
 pauseOnLostFocus:false
@@ -106,6 +106,23 @@ def check_frames(directory, result):
             result["errors"].append(f"{name} — unexpected outline, edge rows and gaps {metrics}")
 
 
+def check_preview(directory, result):
+    try:
+        with Image.open(directory / "screenshots" / "preview.png") as image:
+            # Only the description pane, excluding the color controller and buttons.
+            rgb = np.asarray(image.convert("RGB").crop((860, 90, 1260, 510)))
+    except OSError as exc:
+        result["checks"]["preview"] = "inconclusive"
+        result["errors"].append(f"preview — {exc}")
+        return
+    r, g, b = rgb.transpose(2, 0, 1)
+    rows = int(((r > 200) & (b > 200) & (g < 60)).any(axis=1).sum())
+    result["metrics"]["preview"] = {"magenta_rows": rows}
+    result["checks"]["preview"] = "pass" if rows >= 200 else "fail"
+    if rows < 200:
+        result["errors"].append(f"preview — expected a magenta player outline, found {rows} rows")
+
+
 def prepare(versions, log):
     tasks = [f":{v}:{task}" for v in versions for task in ("clientTestJar", "configureClientLaunch")]
     with log.open("w") as stream:
@@ -180,6 +197,8 @@ def assess(version, directory, code):
 
     if "off" in stages:
         check_frames(directory, result)
+    if "preview" in stages:
+        check_preview(directory, result)
     if "status" not in result:
         result["status"] = next((s for s in ("fail", "inconclusive") if s in checks.values()), "pass")
     return result
