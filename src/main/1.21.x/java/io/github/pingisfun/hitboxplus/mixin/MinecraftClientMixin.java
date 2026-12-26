@@ -1,5 +1,6 @@
 package io.github.pingisfun.hitboxplus.mixin;
 
+import io.github.pingisfun.hitboxplus.config.HitBoxPlusConfigManager;
 import io.github.pingisfun.hitboxplus.config.PlayerRelation;
 import io.github.pingisfun.hitboxplus.runtime.PlayerRelationController;
 import net.minecraft.client.MinecraftClient;
@@ -18,6 +19,10 @@ public class MinecraftClientMixin {
 
     @Inject(method = "doItemPick", at = @At("HEAD"), cancellable = true)
     private void hitboxplus$cyclePlayerRelation(CallbackInfo ci) {
+        if (!HitBoxPlusConfigManager.config().pickBlockCycling) {
+            return;
+        }
+
         if (!(crosshairTarget instanceof EntityHitResult entityHitResult)) {
             return;
         }

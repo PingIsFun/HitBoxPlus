@@ -1,9 +1,18 @@
 package io.github.pingisfun.hitboxplus.config;
 
+import com.google.gson.JsonParser;
+import dev.isxander.yacl3.config.v2.api.ConfigClassHandler;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
+import dev.isxander.yacl3.config.v2.api.serializer.GsonConfigSerializerBuilder;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HitBoxPlusConfigTest {
@@ -17,10 +26,41 @@ class HitBoxPlusConfigTest {
         assertSerialEntry("friendPlayer");
         assertSerialEntry("enemyPlayer");
         assertSerialEntry("usePlayerTeamColors");
+        assertSerialEntry("pickBlockCycling");
         assertSerialEntry("groupHitboxes");
         assertSerialEntry("entityOverrides");
         assertSerialEntry("friends");
         assertSerialEntry("enemies");
+    }
+
+    @Test
+    void pickBlockCyclingDefaultsOnAndCanBeSavedOff(@TempDir Path directory) throws IOException {
+        Path path = directory.resolve("hitboxplus.json5");
+        var handler = ConfigClassHandler.createBuilder(HitBoxPlusConfig.class)
+                .serializer(config -> GsonConfigSerializerBuilder.create(config).setPath(path).setJson5(true).build())
+                .build();
+        assertTrue(handler.defaults().pickBlockCycling);
+        handler.instance().friends.add("Steve");
+        handler.instance().enemies.add("Alex");
+        handler.save();
+
+        var legacyConfig = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+        legacyConfig.remove("pickBlockCycling");
+        Files.writeString(path, legacyConfig.toString());
+        handler.load();
+        assertTrue(handler.instance().pickBlockCycling);
+        assertEquals(legacyConfig.toString(), Files.readString(path));
+
+        handler.instance().pickBlockCycling = false;
+        handler.instance().normalize();
+        handler.save();
+        handler.instance().pickBlockCycling = true;
+        handler.load();
+        handler.instance().normalize();
+
+        assertFalse(handler.instance().pickBlockCycling);
+        assertEquals(PlayerRelation.FRIEND, handler.instance().playerRelation("Steve"));
+        assertEquals(PlayerRelation.ENEMY, handler.instance().playerRelation("Alex"));
     }
 
     @Test

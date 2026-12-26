@@ -113,6 +113,12 @@ public final class HitBoxPlusConfigScreen {
                         .binding(defaults.usePlayerTeamColors, () -> config.usePlayerTeamColors, value -> config.usePlayerTeamColors = value)
                         .controller(TickBoxControllerBuilder::create)
                         .build(),
+                Option.<Boolean>createBuilder()
+                        .name(Text.literal("Enable Pick Block cycling"))
+                        .description(description("Aim at a player and press your Pick Block key to cycle through Neutral, Friend, and Enemy."))
+                        .binding(defaults.pickBlockCycling, () -> config.pickBlockCycling, value -> config.pickBlockCycling = value)
+                        .controller(TickBoxControllerBuilder::create)
+                        .build(),
                 styleRow(parent, "Self", defaults.selfPlayer, config.selfPlayer, InitialCategory.PLAYERS),
                 styleRow(parent, "Neutral", defaults.neutralPlayer, config.neutralPlayer, InitialCategory.PLAYERS),
                 styleRow(parent, "Friends", defaults.friendPlayer, config.friendPlayer, InitialCategory.PLAYERS),

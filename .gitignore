@@ -1,6 +1,7 @@
 .gradle/
 build/
 versions/*/build/
+versions/*/logs/*.log.gz
 run/
 out/
 

@@ -33,6 +33,9 @@ public final class HitBoxPlusConfig {
     @SerialEntry
     public boolean usePlayerTeamColors = false;
 
+    @SerialEntry(required = false)
+    public boolean pickBlockCycling = true;
+
     @SerialEntry
     public Map<EntityGroup, GroupHitboxConfig> groupHitboxes = createDefaultGroupHitboxes();
 
