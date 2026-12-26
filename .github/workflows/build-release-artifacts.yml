@@ -55,6 +55,7 @@ jobs:
           mkdir -p build/release-metadata
           printf '%s\n' "$version" > build/release-metadata/version.txt
           printf '%s\n' "${game_versions[@]}" > build/release-metadata/game_versions.txt
+          cp CHANGELOG.md build/release-metadata/changelog.md
 
           {
             echo "version=$version"

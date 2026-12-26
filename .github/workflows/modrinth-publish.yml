@@ -18,6 +18,7 @@ jobs:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
+      changelog: ${{ steps.matrix.outputs.changelog }}
 
     steps:
       - name: Check Modrinth token is configured
@@ -57,6 +58,9 @@ jobs:
           from pathlib import Path
 
           base_version = Path("release-metadata/version.txt").read_text().strip()
+          # Older release artifacts predate the changelog.
+          notes = Path("release-metadata/changelog.md")
+          changelog = notes.read_text(encoding="utf-8").strip() if notes.is_file() else ""
           game_versions = [
               line.strip()
               for line in Path("release-metadata/game_versions.txt").read_text().splitlines()
@@ -79,6 +83,7 @@ jobs:
               })
 
           print(f"matrix={json.dumps({'include': entries}, separators=(',', ':'))}")
+          print(f"changelog={json.dumps(changelog)}")
           PY
 
   publish:
@@ -110,6 +115,7 @@ jobs:
           project: 'nbkDyHgy' # HitBox+
           name: ${{ matrix.name }}
           version: ${{ matrix.version }}
+          changelog: ${{ fromJSON(needs.prepare.outputs.changelog) }}
           loaders: fabric
           game-versions: ${{ matrix.minecraft }}
           files: ${{ matrix.file }}

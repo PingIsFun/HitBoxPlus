@@ -35,6 +35,10 @@ Install JDK 25 for Gradle and Fabric Loom. Run `./gradlew buildAndCollect` to te
 
 Stonecutter uses 26.4.1 as the active development version. The 26.x targets share the sources under `src/main/26.1` and tests under `src/test/26.1`.
 
+## Modrinth release notes
+
+Before tagging a release, replace [CHANGELOG.md](CHANGELOG.md) with the Markdown notes for that release only. The build saves the tagged file with the release metadata. Each Minecraft build published to Modrinth displays those same notes.
+
 ## Local client tests
 
 Run all Stonecutter targets sequentially or select one Minecraft release.
