@@ -1,5 +1,12 @@
 # HitBoxPlus
 
+[![Latest GitHub release](https://img.shields.io/github/v/release/PingIsFun/HitBoxPlus?logo=github&label=release&color=3584e4)](https://github.com/PingIsFun/HitBoxPlus/releases/latest)
+[![Modrinth downloads](https://img.shields.io/modrinth/dt/nbkDyHgy?logo=modrinth&label=downloads&color=1bd96a)](https://modrinth.com/mod/hitboxplus)
+[![Minecraft 1.21 through 26.4.1](https://img.shields.io/badge/Minecraft-1.21%E2%80%9326.4.1-62a34b)](#installation)
+[![Fabric Loader](https://img.shields.io/badge/loader-Fabric-e0c99a)](https://fabricmc.net/use/installer/)
+[![Release build status](https://img.shields.io/github/actions/workflow/status/PingIsFun/HitBoxPlus/build-release-artifacts.yml?label=build&logo=githubactions)](https://github.com/PingIsFun/HitBoxPlus/actions/workflows/build-release-artifacts.yml)
+[![MIT license](https://img.shields.io/github/license/PingIsFun/HitBoxPlus?color=8267ce)](LICENSE)
+
 HitBoxPlus is a client-side Fabric mod that lets you customize Minecraft’s debug hitboxes for players, groups, and individual entity types. Choose solid or dotted outlines, adjust their thickness, and set separate colors for the hitbox, eye line, and look direction.
 
 ![A cow with a dotted cyan hitbox, a creeper with a red hitbox, yellow eye line and cyan arrow, and a pig with a yellow hitbox](docs/screenshots/hitboxes.png)
