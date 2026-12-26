@@ -79,8 +79,10 @@ class PreviewGeometryTest {
     void dottedBoxHasGapsAndEyeAndLookLinesAreIndependent() {
         var frame = view.frame(PANEL, PLAYER);
         config.hitboxPattern = HitboxPattern.DOTTED;
+        config.hitboxThickness = 3.5F;
         config.showEyeLine = config.showLookDirection = false;
         var dotted = draw(frame);
+        assertTrue(dotted.stream().allMatch(line -> line.width == 3.5F));
         assertEquals(8 * 2 + 4 * 6, dotted.size());
         assertTrue(dotted.get(0).x2 != dotted.get(1).x1 || dotted.get(0).y2 != dotted.get(1).y1);
 
@@ -89,12 +91,13 @@ class PreviewGeometryTest {
         config.showEyeLine = true;
         var eyes = draw(frame);
         assertEquals(4, eyes.size());
-        assertTrue(eyes.stream().allMatch(line -> line.color == 0xFFFF0000));
+        assertTrue(eyes.stream().allMatch(line -> line.color == 0xFFFF0000 && line.width == 2.5F));
         config.showEyeLine = false;
         config.showLookDirection = true;
         var look = draw(frame);
         assertEquals(1, look.size());
         assertEquals(0xFF0000FF, look.get(0).color);
+        assertEquals(2.5F, look.get(0).width);
         assertEquals(frame.project(0, PLAYER.eyeHeight(), 0).y, look.get(0).y1);
     }
 

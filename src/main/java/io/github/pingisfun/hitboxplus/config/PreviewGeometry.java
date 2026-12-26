@@ -6,6 +6,7 @@ import org.joml.Vector3f;
 
 final class PreviewGeometry {
     static final String PLAYER = "minecraft:player";
+    private static final float VANILLA_LINE_PIXELS = 2.5F;
 
     static String example(EntityGroup group) {
         return "minecraft:" + switch (group) {
@@ -72,7 +73,8 @@ final class PreviewGeometry {
 
     @FunctionalInterface
     interface Stroke {
-        void draw(float x1, float y1, float x2, float y2, float thickness, int argb);
+        // Endpoints are GUI coordinates. Minecraft measures line widths in framebuffer pixels.
+        void draw(float x1, float y1, float x2, float y2, float pixels, int argb);
     }
 
     record Frame(Bounds bounds, Size size, Quaternionf rotation, float scale) {
@@ -111,7 +113,7 @@ final class PreviewGeometry {
                     if (behind == (i == far)) edge(bottom[i], top[i], size.height, style, stroke);
                 }
                 if (eyes != null && behind == farSide) {
-                    stroke.draw(eyes[i].x, eyes[i].y, eyes[next].x, eyes[next].y, 1, 0xFFFF0000);
+                    stroke.draw(eyes[i].x, eyes[i].y, eyes[next].x, eyes[next].y, VANILLA_LINE_PIXELS, 0xFFFF0000);
                 }
             }
             if (style.showLookDirection()) {
@@ -121,7 +123,8 @@ final class PreviewGeometry {
                 float fraction = Math.min(1, Math.min(
                         limit(start.x - bounds.x, ray.x, bounds.width),
                         limit(start.y - bounds.y, ray.y, bounds.height)));
-                stroke.draw(start.x, start.y, start.x + ray.x * fraction, start.y + ray.y * fraction, 1.5F, 0xFF0000FF);
+                stroke.draw(start.x, start.y, start.x + ray.x * fraction, start.y + ray.y * fraction,
+                        VANILLA_LINE_PIXELS, 0xFF0000FF);
             }
         }
 

@@ -173,7 +173,7 @@ final class StyleEditorScreen extends YACLScreen {
                     .binding(defaults.hitboxThickness, () -> config.hitboxThickness, value -> config.hitboxThickness = value)
                     .controller(option -> FloatSliderControllerBuilder.create(option)
                             .range(HitboxColorConfig.MIN_HITBOX_THICKNESS, HitboxColorConfig.MAX_HITBOX_THICKNESS)
-                            .step(0.5F)
+                            .step(HitboxColorConfig.HITBOX_THICKNESS_STEP)
                             .formatValue(value -> literal(String.format(Locale.ROOT, "%.1f", value))))
                     .build();
             pattern = Option.<HitboxPattern>createBuilder()

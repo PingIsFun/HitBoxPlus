@@ -19,6 +19,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 GRADLE = ["./gradlew", "--console=plain", "--max-workers=4", "-Pdevauth.enabled=false"]
 FRAMES = ("off", "solid", "dotted", "hidden", "vanilla")
+THICKNESS = 4
 STAGES = ("launch", "menu", "world", *FRAMES, "config", "preview", "shutdown")
 OPTIONS = """onboardAccessibility:false
 showAutosaveIndicator:false
@@ -39,6 +40,13 @@ def targets():
     if not names:
         raise ValueError("Cannot find Stonecutter versions in settings.gradle.kts")
     return names
+
+
+def edge_widths(mask):
+    """Measure each uninterrupted horizontal run, including runs at either end of a row."""
+    padded = np.pad(np.atleast_2d(mask), ((0, 0), (1, 1)))
+    transitions = np.flatnonzero(np.diff(padded, axis=1))
+    return transitions[1::2] - transitions[::2]
 
 
 def inspect_frame(path, baseline):
@@ -81,7 +89,13 @@ def inspect_frame(path, baseline):
         "hidden": changed is not None and all(count < 10 for count, _ in metrics["changed"]),
         "vanilla": no_magenta and all(count >= 210 for count, _ in vanilla),
     }
-    return rgb, checks[path.stem], metrics
+    passed = checks[path.stem]
+    if path.stem in ("solid", "dotted"):
+        # Front and back edges meet on some rows. Count isolated strokes on both sides.
+        strips = (pink[40:245, 46:68], pink[40:245, 112:134])
+        metrics["single_edges"] = [int((edge_widths(strip) == THICKNESS).sum()) for strip in strips]
+        passed = passed and all(count >= 20 for count in metrics["single_edges"])
+    return rgb, passed, metrics
 
 
 def check_frames(directory, result):
@@ -116,11 +130,16 @@ def check_preview(directory, result):
         result["errors"].append(f"preview — {exc}")
         return
     r, g, b = rgb.transpose(2, 0, 1)
-    rows = int(((r > 200) & (b > 200) & (g < 60)).any(axis=1).sum())
-    result["metrics"]["preview"] = {"magenta_rows": rows}
-    result["checks"]["preview"] = "pass" if rows >= 200 else "fail"
-    if rows < 200:
-        result["errors"].append(f"preview — expected a magenta player outline, found {rows} rows")
+    pink = (r > 200) & (b > 200) & (g < 60)
+    rows = int(pink.any(axis=1).sum())
+    # The upright edges cross the middle of the pane. GUI scale 2 must not double their width.
+    edges = pink[165:255].all(axis=0)
+    widths = edge_widths(edges).tolist()
+    result["metrics"]["preview"] = {"magenta_rows": rows, "edge_widths": widths}
+    passed = rows >= 200 and len(widths) >= 2 and all(width == THICKNESS for width in widths)
+    result["checks"]["preview"] = "pass" if passed else "fail"
+    if not passed:
+        result["errors"].append(f"preview — expected {THICKNESS} px magenta edges, found {widths} across {rows} rows")
 
 
 def prepare(versions, log):

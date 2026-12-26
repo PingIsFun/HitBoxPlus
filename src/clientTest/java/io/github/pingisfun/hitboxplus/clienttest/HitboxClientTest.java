@@ -21,6 +21,7 @@ import java.util.List;
 
 public final class HitboxClientTest implements ClientModInitializer {
     private static final Logger LOGGER = LoggerFactory.getLogger("HitBoxPlusClientTest");
+    private static final float THICKNESS = 4;
     private static final List<String> FRAMES = List.of("off", "solid", "dotted", "hidden", "vanilla");
     private static final List<String> SCENE = List.of(
             "time set noon",
@@ -107,8 +108,8 @@ public final class HitboxClientTest implements ClientModInitializer {
                 editor.clearPopupControllerWidget();
                 editor.cancelOrReset();
                 if (MinecraftDriver.configScreen() == null || MinecraftDriver.configScreen() == editor
-                        || !HitBoxPlusConfigManager.config().defaultHitbox.toAwtColor().equals(Color.WHITE)) {
-                    throw new IllegalStateException("Cancel did not return to settings with the original color");
+                        || !defaultStyleUnchanged()) {
+                    throw new IllegalStateException("Cancel did not return to settings with the original style");
                 }
                 stage = Stage.DONE;
                 LOGGER.info("HBP_TEST shutdown");
@@ -125,13 +126,20 @@ public final class HitboxClientTest implements ClientModInitializer {
                 .filter(ButtonOption.class::isInstance).map(ButtonOption.class::cast).findFirst().orElseThrow();
         edit.action().accept(screen, edit);
         editor = MinecraftDriver.configScreen();
-        var color = editor.config.categories().get(0).groups().stream()
-                .flatMap(group -> group.options().stream())
-                .filter(option -> option.pendingValue() instanceof Color).findFirst().orElseThrow();
+        var options = editor.config.categories().get(0).groups().stream()
+                .flatMap(group -> group.options().stream()).toList();
+        var color = options.stream().filter(option -> option.pendingValue() instanceof Color).findFirst().orElseThrow();
+        var thickness = options.stream().filter(option -> option.pendingValue() instanceof Float).findFirst().orElseThrow();
         ((Option<Color>) color).requestSet(Color.MAGENTA);
-        if (!color.changed() || !HitBoxPlusConfigManager.config().defaultHitbox.toAwtColor().equals(Color.WHITE)) {
-            throw new IllegalStateException("Preview must use the pending color without applying it");
+        ((Option<Float>) thickness).requestSet(THICKNESS);
+        if (!color.changed() || !thickness.changed() || !defaultStyleUnchanged()) {
+            throw new IllegalStateException("Preview must use pending settings without applying them");
         }
+    }
+
+    private static boolean defaultStyleUnchanged() {
+        var style = HitBoxPlusConfigManager.config().defaultHitbox;
+        return style.toAwtColor().equals(Color.WHITE) && style.hitboxThickness == HitboxColorConfig.DEFAULT_HITBOX_THICKNESS;
     }
 
     private void configureFrame() {
@@ -139,7 +147,7 @@ public final class HitboxClientTest implements ClientModInitializer {
         LOGGER.info("HBP_TEST {}", name);
         var config = new HitBoxPlusConfig();
         var style = new HitboxColorConfig(255, 0, 255);
-        style.hitboxThickness = 4;
+        style.hitboxThickness = THICKNESS;
         style.hitboxPattern = name.equals("dotted") ? HitboxPattern.DOTTED : HitboxPattern.FULL;
         style.showHitbox = !name.equals("hidden");
         style.showEyeLine = false;

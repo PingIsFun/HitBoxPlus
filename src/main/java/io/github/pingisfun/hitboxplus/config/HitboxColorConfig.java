@@ -6,6 +6,7 @@ public final class HitboxColorConfig {
     public static final float DEFAULT_HITBOX_THICKNESS = 2.5F;
     public static final float MIN_HITBOX_THICKNESS = 0.5F;
     public static final float MAX_HITBOX_THICKNESS = 10.0F;
+    public static final float HITBOX_THICKNESS_STEP = 0.5F;
 
     public int red;
     public int green;

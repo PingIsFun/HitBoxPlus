@@ -43,7 +43,7 @@ Each client starts on a virtual display with DevAuth disabled, a temporary game 
 | `vanilla` | HitBox+ disabled, white vanilla outline restored |
 | `preview` | The Style editor shows a pending magenta player outline in the right pane |
 
-After the world screenshots, the test presses **B**, opens the default style, changes the color, rotates the preview, and captures it with the color picker open. It then checks that Cancel preserves the original color.
+After the world screenshots, the test presses **B**, opens the default style, changes the color and thickness, rotates the preview, and captures it with the color picker open. It checks that solid, dotted, and preview edges are all four pixels wide at GUI scale 2 and that Cancel preserves the original settings.
 
 After Gradle prepares the clients, each launch has a three-minute timeout. The runner continues to the next version after a failure. The command exits nonzero for failures, infrastructure errors, or inconclusive screenshots. Ordinary builds and `runClient` do not load the test mod.
 

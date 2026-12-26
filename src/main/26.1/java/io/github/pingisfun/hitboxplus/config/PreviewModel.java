@@ -98,7 +98,9 @@ final class PreviewModel {
     }
 
     static PreviewGeometry.Stroke stroke(GuiGraphicsExtractor context, boolean behind) {
-        return (x1, y1, x2, y2, width, color) -> {
+        int guiScale = Minecraft.getInstance().getWindow().getGuiScale();
+        return (x1, y1, x2, y2, pixels, color) -> {
+            float width = pixels / guiScale;
             float length = (float) Math.hypot(x2 - x1, y2 - y1);
             if (length < 0.01F) return;
             float angle = (float) Math.atan2(y2 - y1, x2 - x1);

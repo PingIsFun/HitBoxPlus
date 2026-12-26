@@ -1,6 +1,8 @@
 package io.github.pingisfun.hitboxplus.config;
 
 import io.github.pingisfun.hitboxplus.HitBoxPlus;
+//? if <1.21.11
+/*import io.github.pingisfun.hitboxplus.runtime.HitboxLineLayers;*/
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.OtherClientPlayerEntity;
@@ -134,7 +136,11 @@ final class PreviewModel {
     }
 
     static PreviewGeometry.Stroke stroke(DrawContext context, boolean behind) {
-        return (x1, y1, x2, y2, width, color) -> {
+        float guiScale = (float) MinecraftClient.getInstance().getWindow().getScaleFactor();
+        return (x1, y1, x2, y2, pixels, color) -> {
+            //? if <1.21.11
+            /*pixels = HitboxLineLayers.pixelWidth(pixels);*/
+            float width = pixels / guiScale;
             float length = (float) Math.hypot(x2 - x1, y2 - y1);
             if (length < 0.01F) return;
             float angle = (float) Math.atan2(y2 - y1, x2 - x1);
